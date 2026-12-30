@@ -11,5 +11,5 @@ window.HOTA = {
     { id: "coldwar",    live: false, name: "The Cold War",                       papers: ["Paper 2"],            part: "Topic 12" }
   ],
   // Locks the class texts. Do not edit.
-  lock: {"salt": "OdMKGdzzqv+GZlFvsnKCVQ==", "it": 600000, "check": {"iv": "Qttl23/9+v5jqqzF", "ct": "PJNIBis61l8XtX66AjXE7snq"}}
+  lock: {"salt": "76wuV6GXW6CcYWza0H/UVg==", "it": 600000, "check": {"iv": "m0G2dPdpD/kzukwC", "ct": "r1Jek1HY2w+fyvgPpn0gkTKs"}}
 };
