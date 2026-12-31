@@ -8,7 +8,8 @@ window.HOTA = {
     { id: "globalwar",  live: true,  name: "The Move to Global War",             papers: ["Paper 1"],            part: "Prescribed subject 3" },
     { id: "ww2",        live: false, name: "The Second World War and the Americas", papers: ["Paper 3"],         part: "Section 13" },
     { id: "pacific",    live: false, name: "The Second World War in the Pacific", papers: ["Paper 2"],          part: "Topic 11: Causes and effects of wars" },
-    { id: "coldwar",    live: false, name: "The Cold War: Superpower Tensions",  papers: ["Paper 2"],            part: "Topic 12: Cuba and China" }
+    { id: "cwa",        live: false, name: "The Cold War and the Americas",      papers: ["Paper 3"],            part: "Section 16" },
+    { id: "coldwar",    live: false, name: "The Cold War: Superpower Tensions",  papers: ["Paper 2"],            part: "Topic 12" }
   ],
   // No-school weekdays, from the COHS calendar. Missing one never breaks a streak. Weekends are automatic. Change these each year.
   noSchool: ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-18", "2027-02-08", "2027-02-15",
