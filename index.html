@@ -1624,7 +1624,64 @@ x.save();x.translate(px,py);x.rotate(38*Math.PI/180-A);x.drawImage(s,m[0]-px,m[1
 // the landing, kept calm: one amtrac at the waterline whose ramp moves now and then, and three Marines who take turns going from kneeling to prone. Everything returns to where it began, so the 40-second loop has no seam
 const fshore=(x,t)=>{x.lineCap="butt";for(const[o,c,w]of[[0,"255,232,214",.55],[-.55,"255,214,200",.30]]){let p=null;for(let y=-6;y<46;y+=.7){const k=390/(15+y),X=-3.9+.35*Math.sin(y*.33)+.0035*Math.max(0,y-6)**2+o+.30*Math.sin(t*.55-y*.16+o*3)+.08*Math.sin(t*1.1+y*1.3),q=[130+X*k,147.7+2.2*k];if(p){x.strokeStyle=`rgba(${c},${w*(.55+.45*Math.sin(t*.55-y*.16+o*3+1))})`;x.lineWidth=Math.max(.35,k*.075);x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke()}p=q}}};
 const LT=30,LE=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)},LH=(p,a,b,d)=>LE((p-a)/d)-LE((p-b)/d);
-UMO.pacific=(x,t,[bg,s,am,rm,kn])=>{const p=((t%LT)+LT)%LT,k=21.8,X=100,gy=197,all=bg&&am&&rm&&kn;if(all)x.drawImage(bg,0,0,260,340);x.save();x.beginPath();x.rect(0,0,260,78);x.clip();if(s&&p<26.5){const m=UMETA.zero;x.drawImage(s,p*16-m[2]*.82,m[1]+Math.sin(p*.9)*1.8,m[2],m[3])}x.restore();
+// the summit: six Marines, all on one side, push the pole up from left to right; then they gather round and cheer
+const SUR=[186,91.8],SKN=["#c48e66","#a86f4a","#c9966e","#8c5a3c","#b98058","#c08a62"],HAI=["#3a2418","#1f1512","#6a4426","#17100e","#2c1c14","#4a3020"];
+const ik=(a,b,l1,l2,s)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.min(l1+l2-.01,Math.hypot(dx,dy)||.01),q=Math.acos(Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))))*s+Math.atan2(dy,dx);return[a[0]+l1*Math.cos(q),a[1]+l1*Math.sin(q)]};
+// one Marine. o: f facing, n lean, kn kneeling, feet [back,front], hand [near,far], hat on his head, hold "helmet" or "rifle" in the near hand, dir its angle
+const grunt=(x,i,X,Y,o)=>{const Z=1.16,f=o.f||1,L=[],P=(a,b)=>[X+a*Z*f,Y+b*Z],ln=(pts,w,c)=>L.push([pts,w*Z,c]),JK="#7b7852",TR="#68664a",LG="#a89a6e",BT="#452c1e",PK="#9c8858",DK="#33281f",sk=SKN[i%6],kn=o.kn||0,n=o.n||0,hip=P(kn?-.2:n*.4,kn?-2.5:-4.5),sh=P(kn?2.7:n*3.6,kn?-5.2:-8.1+Math.abs(n)*.6),hd=[sh[0]+(.35+n*.5)*Z*f,sh[1]-1.75*Z],ft=o.feet||[-1.3,1.2];
+const leg=(foot,c,lift)=>{const a=P(foot,-(lift||0)-.35),k=ik(hip,[a[0],a[1]-.2],2.15*Z,2.15*Z,-f),m=[(k[0]+a[0])/2,(k[1]+a[1])/2];ln([hip,k],1.55,c);ln([k,m],1.35,c);ln([m,a],1.25,LG);ln([a,[a[0]+1.15*Z*f,a[1]+.12*Z]],.85,BT)};
+const arm=(h,c)=>{const S=[sh[0],sh[1]+.45*Z],d=Math.hypot(h[0]-S[0],h[1]-S[1]),RL=o.long||4.75,R=Math.min(d,RL*Z),q=[S[0]+(h[0]-S[0])/(d||1)*R,S[1]+(h[1]-S[1])/(d||1)*R],e=ik(S,q,RL*.516*Z,RL*.506*Z,(o.el||1)*f);ln([S,e],1.2,c);ln([e,[e[0]*.25+q[0]*.75,e[1]*.25+q[1]*.75]],1.05,c);ln([[e[0]*.25+q[0]*.75,e[1]*.25+q[1]*.75],q],.85,sk);return q};
+const H=o.hand||[],far=H[1]?arm(H[1],"#656243"):null;
+if(kn){const k1=P(-.5,-.35),k2=P(2.5,-2.7);ln([hip,k1],1.55,"#565439");ln([k1,P(-3.1,-.4)],1.15,LG);ln([P(-3.1,-.4),P(-3.7,-1)],.85,BT);ln([hip,k2],1.6,TR);ln([k2,P(2.3,-.4)],1.25,LG);ln([P(2.3,-.3),P(3.5,-.2)],.85,BT)}else{leg(ft[0],"#565439",o.lift?.[0]);leg(ft[1],TR,o.lift?.[1])}
+if(o.pack)ln([[sh[0]-1.35*Z*f,sh[1]+.7*Z],[hip[0]*.5+sh[0]*.5-1.5*Z*f,hip[1]*.5+sh[1]*.5+.3*Z]],1.85,PK);
+ln([[hip[0],hip[1]-.1*Z],sh],2.45,JK);const bt=L.length;
+// dark edge first, so each man stands apart from the next
+x.lineCap=x.lineJoin="round";const draw=(A,e)=>A.forEach(([p,w,c])=>{x.strokeStyle=e?"#33202c":c;x.lineWidth=w+(e||0);x.beginPath();p.forEach((q,j)=>j?x.lineTo(...q):x.moveTo(...q));x.stroke()});
+const dome=(cx,cy,a,e)=>{x.save();x.translate(cx,cy);x.rotate(a);x.scale(Z*(o.fh||f),Z);x.fillStyle=e?"#33202c":"#8f8655";x.beginPath();x.ellipse(0,0,1.75+e,1.6+e,0,Math.PI,2*Math.PI);x.fill();x.fillRect(-1.9-e,-.18,3.9+2*e,.52+e);if(!e){x.fillStyle="#5d5a38";x.fillRect(-1.1,-1.1,.75,.5);x.fillRect(.5,-.75,.8,.45);x.fillStyle="#b9ab78";x.fillRect(-.2,-1.4,.7,.4);x.fillRect(-1.5,-.5,.6,.35)}x.restore()};
+draw(L,.42);draw(L,0);
+// webbing: belt with pouches, a strap, the canteen
+draw([[[[hip[0]-1.0*Z*f,hip[1]-.45*Z],[hip[0]+1.0*Z*f,hip[1]-.45*Z]],.62*Z,"#b7a474"],[[[sh[0]-.6*Z*f,sh[1]-.2*Z],[hip[0]+.5*Z*f,hip[1]-.9*Z]],.3*Z,"#b7a474"],[[[hip[0]-.9*Z*f,hip[1]+.2*Z],[hip[0]-.9*Z*f,hip[1]+.5*Z]],.9*Z,"#8a7a4c"]],0);
+// head
+x.fillStyle="#33202c";x.beginPath();x.arc(hd[0],hd[1],1.33*Z,0,7);x.fill();x.fillStyle=sk;x.beginPath();x.arc(hd[0],hd[1],1.12*Z,0,7);x.fill();if(o.hat===0){x.fillStyle=HAI[i%6];x.beginPath();x.arc(hd[0]-.12*Z*f,hd[1]-.25*Z,1.14*Z,Math.PI*.98,Math.PI*2.02);x.fill()}else{dome(hd[0]-.05*Z*f,hd[1]-.35*Z,n*.25*f,.2);dome(hd[0]-.05*Z*f,hd[1]-.35*Z,n*.25*f,0)}
+if(o.cheer){x.fillStyle="#5a1e1c";x.beginPath();x.ellipse(hd[0]+.5*Z*f,hd[1]+.5*Z,.34*Z,.28*Z,0,0,7);x.fill()}
+// the near arm, and what he holds up
+if(H[0]){L.length=0;const q=arm(H[0],"#8a865e");if(o.hold=="rifle"){const a=o.dir,c=Math.cos(a),s=Math.sin(a),r=(u,v)=>[q[0]+(u*c-v*s)*Z,q[1]+(u*s+v*c)*Z],G=[[[r(-2.7,.25),r(-1.2,.05)],1.05*Z,"#7a4426"],[[r(-1.2,0),r(2.1,0)],.7*Z,"#8e5230"],[[r(2.1,-.02),r(4.1,-.02)],.34*Z,"#3a3a44"]];draw(G,.36);draw(G,0)}draw(L,.36);draw(L,0);if(o.hold=="helmet"){dome(q[0],q[1]-.5*Z,o.dir,.2);dome(q[0],q[1]-.5*Z,o.dir,0)}}};
+// the same Marine seen from the front. up: how high the cheering arm is (0 down, 1 up), sd its side; up2 the other arm
+const grfront=(x,i,X,Y,o)=>{const Z=1.16,L=[],JK="#7f7c55",TR="#68664a",LG="#a89a6e",BT="#452c1e",PK="#9c8858",EDG="#33202c",sk=SKN[i%6],sw=o.sway||0,kn=o.kn,ln=(pts,w,c)=>L.push([pts,w*Z,c]),P=(a,b)=>[X+a*Z,Y+b*Z],hy=kn?-2.6:-5.1,sy=kn?-6.1:-8.8,cx=sw*.5;
+x.lineCap=x.lineJoin="round";const draw=(A,e)=>A.forEach(([p,w,c])=>{x.strokeStyle=e?EDG:c;x.lineWidth=w+(e||0);x.beginPath();p.forEach((q,j)=>j?x.lineTo(...q):x.moveTo(...q));x.stroke()});
+const dome=(a,b,t,e)=>{x.save();x.translate(a,b);x.rotate(t);x.scale(Z*.93,Z*.93);x.fillStyle=e?EDG:"#8f8655";x.beginPath();x.ellipse(0,0,1.7+e,1.62+e,0,Math.PI,2*Math.PI);x.fill();x.beginPath();x.ellipse(0,0,1.85+e,.42+e,0,0,7);x.fill();if(!e){x.fillStyle="#5d5a38";x.fillRect(-1.15,-.95,.8,.5);x.fillRect(.45,-.7,.8,.45);x.fillStyle="#b9ab78";x.fillRect(-.3,-1.4,.75,.4);x.fillRect(-1.4,-.25,.6,.3)}x.restore()};
+if(o.pack)ln([P(cx-.9,sy+.5),P(cx+.9,sy+.5),P(cx+.9,sy+2.2),P(cx-.9,sy+2.2)],2.1,PK);
+if(kn){ln([P(.7,hy),P(1.5,-.5)],1.6,"#5b593f");ln([P(1.5,-.45),P(.5,-.35)],1,LG);ln([P(-.6,hy),P(-1.7,-2.6)],1.6,TR);ln([P(-1.7,-2.5),P(-1.5,-.5)],1.25,LG);ln([P(-1.5,-.25),P(-1.9,-.1)],.9,BT)}
+else for(const d of[-1,1]){ln([P(d*.55+sw*.25,hy),P(d*.85+sw*.12,-2.9)],1.45,d<0?TR:"#605e44");ln([P(d*.85+sw*.12,-2.8),P(d*1,-.6)],1.2,LG);ln([P(d*1,-.35),P(d*1.35,-.1)],.95,BT)}
+ln([P(0,hy+.1),P(cx,sy+.9)],2.9,JK);ln([P(cx-1.05,sy+.35),P(cx+1.05,sy+.35)],1.5,JK);draw(L,.42);draw(L,0);
+draw([[[P(-1.05,hy-.35),P(1.05,hy-.35)],.62*Z,"#b7a474"],[[P(cx-.95,sy),P(-.8,hy-.5)],.3*Z,"#b7a474"],[[P(cx+.95,sy),P(.8,hy-.5)],.3*Z,"#b7a474"],[[P(-.95,hy-.25),P(-.95,hy+.05)],.55*Z,"#8a7a4c"],[[P(.95,hy-.25),P(.95,hy+.05)],.55*Z,"#8a7a4c"],[[P(cx*.5,sy+.6),P(cx*.3,hy-.8)],.16*Z,"#5f5c3e"]],0);
+// the face
+const tl=(o.turn||0),hd=P(cx+tl*.3,sy-1.5);x.fillStyle=EDG;x.beginPath();x.arc(...hd,1.3*Z,0,7);x.fill();x.fillStyle=sk;x.beginPath();x.arc(...hd,1.1*Z,0,7);x.fill();x.fillStyle="#2a1a18";for(const d of[-1,1]){x.beginPath();x.arc(hd[0]+(d*.42+tl*.25)*Z,hd[1]+.05*Z,.15*Z,0,7);x.fill()}
+{const m=o.up>.35?1:.45;x.fillStyle="#5a1e1c";x.beginPath();x.ellipse(hd[0]+tl*.25*Z,hd[1]+.55*Z,.42*Z,.28*Z*m,0,0,Math.PI);x.fill();if(m==1){x.fillStyle="#f2e8dc";x.fillRect(hd[0]+(tl*.25-.3)*Z,hd[1]+.55*Z,.6*Z,.1*Z)}}
+if(o.hat===0){x.fillStyle=HAI[i%6];x.beginPath();x.arc(hd[0],hd[1]-.12*Z,1.14*Z,Math.PI*1.03,Math.PI*1.97);x.fill()}else for(const e of[.2,0])dome(hd[0],hd[1]-.35*Z,tl*.06,e);
+// an arm swings out and up from the shoulder; the elbow bends more when it is low
+const arm=(d,u,wv)=>{const a=Math.PI/2-d*(.34+2.45*u+wv),S=P(cx+d*1.35,sy+.35),bd=-(1-u)*(1-u)*.75+.16*u,E=[S[0]+2.35*Z*Math.cos(a),S[1]+2.35*Z*Math.sin(a)],b=a-d*bd,q=[E[0]+2.35*Z*Math.cos(b),E[1]+2.35*Z*Math.sin(b)];L.length=0;ln([S,E],1.25,JK);ln([E,[E[0]*.25+q[0]*.75,E[1]*.25+q[1]*.75]],1.1,JK);ln([[E[0]*.25+q[0]*.75,E[1]*.25+q[1]*.75],q],.9,sk);return[q,b]};
+arm(-o.sd,o.up2||0,0);draw(L,.36);draw(L,0);
+const[q,b]=arm(o.sd,o.up,o.wv||0);if(o.hold=="rifle"){const a=-Math.PI/2+o.sd*(.50-.10*o.up)+(o.wv||0)*.6,c=Math.cos(a),n=Math.sin(a),R=(u,v)=>[q[0]+(u*c-v*n)*Z,q[1]+(u*n+v*c)*Z],G=[[[R(-2.7,.25),R(-1.2,.05)],1.05*Z,"#7a4426"],[[R(-1.2,0),R(2.1,0)],.7*Z,"#8e5230"],[[R(2.1,-.02),R(4.1,-.02)],.34*Z,"#3a3a44"]];draw(G,.36);draw(G,0)}draw(L,.36);draw(L,0);if(o.hold=="helmet"&&o.hat===0){const t=o.sd*(.15+.25*o.up)+(1-o.up)*o.sd*1.1+(o.wv||0);for(const e of[.2,0])dome(q[0]+(1-o.up)*.4*o.sd,q[1]-.45*Z*o.up+.3*(1-o.up),t,e)}};
+// u: seconds since the raising began
+const fraise=(x,t,u)=>{const[X0,Y0]=SUR,e=LE(u/4.5),g=LE((u-5.3)/2.4),A=(20+68*e)*Math.PI/180,L=35,c=Math.cos(A),s=Math.sin(A),at=d=>[X0-c*d,Y0-s*d];
+x.fillStyle="#3c2440";x.beginPath();x.ellipse(X0+.4,Y0+.9,6.2,1.25,0,0,7);x.fill();x.fillStyle="#5a3a4c";for(const[a,b,r]of[[-2.6,.5,1],[1.9,.7,1.2],[3.8,.9,.8],[-4.4,1,.8]]){x.beginPath();x.ellipse(X0+a,Y0+b,r,r*.6,0,0,7);x.fill()}
+// [grip on the pole, place at the start, place when it is up, place for the cheer, facing then, near side, what he raises]
+const MEN=[[18,22,19,-23,-1,0,"rifle"],[12.5,15,12.2,11.6,1,0,"helmet"],[7.2,9,5.8,-5.6,-1,0,"helmet"],[15.2,18.9,15.6,-12.2,-1,1,"rifle"],[9.8,11.8,8.9,18.4,1,1,"rifle"],[1.5,5.6,4.9,5.4,1,1,"helmet"]];
+const row=near=>MEN.forEach(([d,a,b,w,fc,nr,it],i)=>{if(nr!=near)return;const low=i==5,x0=X0-a+(a-b)*e,X=x0+(X0+w-x0)*g,mv=g>0&&g<1,Y=Y0+(nr?2:.5),y=Y-(g>=1?Math.max(0,Math.sin(t*3.1+i*1.9))*.5:0);
+if(g<=0){const sx=X+(.36+.04*e+.04*(i%3))*4.2,sy=Y-9.1,rc=(h,an)=>{const k=Math.hypot(h[0]-sx,h[1]-sy),m=LE((k-5.6)/2.2)*LE(e/.35),v=[sx+6.6*Math.cos(an),sy-6.6*Math.sin(an)];return[h[0]+(v[0]-h[0])*m,h[1]+(v[1]-h[1])*m]},p=rc(at(d+2*e),1.16+.06*(i%3)),p2=rc(at(d-1.6+2*e),.96+.06*(i%2));return low?grunt(x,i,X,Y,{kn:1,n:.9,hand:[at(2.1),at(.9)],pack:0}):grunt(x,i,X,Y,{n:.36+.04*e+.04*(i%3),feet:[-2.5-.4*e,.9],hand:[p,p2],long:5.7,pack:i%2==0,el:-1})}
+if(mv&&g<.97){const h=Math.sin(u*9+i*2.1),dr=X0+w>x0?1:-1;return grunt(x,i,X,Y,{f:dr,n:.14,feet:[-1.5*h,1.5*h],lift:[h<0?.5:0,h>0?.5:0],hand:[[X+dr*(1.6+h),Y-5.4],null],pack:i%2==0})}
+// the cheer, facing us: each man raises, waves, lowers and rests to his own slow clock
+const q=u-7.7-[.5,2.3,1.2,3.3,.2,1.7][i],T=[8.3,6.9,9.4,7.6,10.3,7.2][i],hold=[.34,.42,.30,.38,.27,.45][i],rs=[1.5,1.2,1.8,1.4,1.9,1.3][i],m=q<0?-1:q%T,up=m<0?0:LE(m/rs)-LE((m-rs-hold*T)/(rs*1.25)),tp=[1,.86,.94,.9,1,.82][i],Q=(u+i*3.7)%(T*1.7),up2=i==1||i==4?(LE((Q-2)/1.6)-LE((Q-5)/1.9))*.8*(q>0):0;
+return grfront(x,i,X,Y,{kn:i==3,sd:[-1,1,-1,-1,1,-1][i],up:up*tp,up2,wv:up*.13*Math.sin(t*(1.5+.17*i)+i*2),sway:Math.sin(t*(.55+.06*i)+i*1.3)*.6*LE(q/2),turn:Math.sin(t*(.31+.04*i)+i*2.2),hat:it=="helmet"&&q>rs*.55?0:1,hold:it,pack:i%2==0})});
+if(g<=0)row(0);else{}
+const pole=()=>{x.lineCap="round";for(const[w,k]of[[1.5,"#33202c"],[1,"#d9d0c4"]]){x.strokeStyle=k;x.lineWidth=w;x.beginPath();x.moveTo(X0,Y0+.4);x.lineTo(...at(L));x.stroke()}
+const w=18.5,h=10.8,N=26,G=at(L-.6),f=.13+.87*LE((e-.22)/.62),ph=t*4.2,pt=(a,b)=>[G[0]+c*b*h+a*w*f,G[1]+s*b*h+Math.sin(ph-a*6.2)*1.2*a+a*a*(1.3+4*(1-e))];
+for(let j=0;j<13;j++){x.fillStyle=j%2?"#f4ece0":"#c8202e";x.beginPath();for(let i=0;i<=N;i++)x.lineTo(...pt(i/N,j/13));for(let i=N;i>=0;i--)x.lineTo(...pt(i/N,(j+1)/13+.006));x.fill()}
+x.fillStyle="#27356f";x.beginPath();for(let i=0;i<=10;i++)x.lineTo(...pt(i/10*.4,0));for(let i=10;i>=0;i--)x.lineTo(...pt(i/10*.4,7/13));x.fill();if(f>.5){x.fillStyle="#fff";for(let r=0;r<6;r++)for(let q=0;q<8;q++){const p=pt(.026+q*.05,(r+.6)*7/13/6.2);x.fillRect(p[0]-.17,p[1]-.17,.34,.34)}}
+for(let i=0;i<N;i++){const k=Math.cos(ph-(i+.5)/N*6.2)*(i/N);x.fillStyle=k>0?`rgba(40,10,40,${.26*k})`:`rgba(255,240,210,${-.20*k})`;const a=i/N,b=(i+1)/N+.004;x.beginPath();x.moveTo(...pt(a,0));x.lineTo(...pt(b,0));x.lineTo(...pt(b,1));x.lineTo(...pt(a,1));x.fill()}};
+if(g>0)row(0);pole();row(1)};let FL0=null;
+UMO.pacific=(x,t,[bg,s,am,rm,kn])=>{const p=((t%LT)+LT)%LT,k=21.8,X=100,gy=197,all=bg&&am&&rm&&kn;if(all)x.drawImage(bg,0,0,260,340);x.save();x.beginPath();x.rect(0,0,260,78);x.clip();if(s&&p<26.5){const m=UMETA.zero;x.drawImage(s,p*16-m[2]*.82,m[1]-8+Math.sin(p*.9)*1.5,m[2],m[3])}x.restore();if(all){const c=x.canvas;fraise(x,t,c&&c.fu!=null?c.fu:t-(FL0??=t)-1)}
 fsmoke(x,t,72,143,.62);fsea(x,t*.9,76,40,156,172,"255,222,160",26);fglow(x,90,118,44,"255,214,150",.10+.03*Math.sin(t*.5));fshore(x,t);if(!all)return;
 const sh=(X,Y,a,b,o)=>{x.fillStyle=`rgba(46,12,38,${o})`;x.beginPath();x.ellipse(X,Y,a,b,0,0,TAU);x.fill()};sh(X,gy+1,3.1*k,.24*k,.38);
 const a=(90-118*LH(p,15.5,26,2.2))*Math.PI/180,hx=X-2.98*k,hy=gy-.62*k,tx=hx-Math.cos(a)*1.42*k,ty=hy-Math.sin(a)*1.42*k;x.strokeStyle="rgba(38,26,48,.9)";x.lineWidth=.5;for(const d of[-1.2,1.2]){x.beginPath();x.moveTo(hx+d,gy-1.95*k);x.lineTo(tx+d,ty);x.stroke()}
